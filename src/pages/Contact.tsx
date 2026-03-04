@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
-import { Instagram, Mail, Check } from "lucide-react";
+import { Instagram, Mail, Check, Music2 } from "lucide-react";
 import ScrollReveal from "@/components/ScrollReveal";
 import contactBg from "@/assets/contact-bg.jpg";
 import { useRef } from "react";
+import { supabase } from "@/lib/supabase";
 
 const Contact = () => {
   const [submitted, setSubmitted] = useState(false);
@@ -12,13 +13,28 @@ const Contact = () => {
   const { scrollYProgress } = useScroll({ target: bgRef, offset: ["start start", "end start"] });
   const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "20%"]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
-    setTimeout(() => {
-      setSubmitted(false);
-      setForm({ name: "", email: "", message: "" });
-    }, 3000);
+    try {
+      const { error } = await supabase.from("contacts").insert([
+        {
+          name: form.name,
+          email: form.email,
+          message: form.message,
+        },
+      ]);
+
+      if (error) throw error;
+
+      setSubmitted(true);
+      setTimeout(() => {
+        setSubmitted(false);
+        setForm({ name: "", email: "", message: "" });
+      }, 3000);
+    } catch (error) {
+      console.error("Error submitting form:", error);
+      // Ideally show an error toast here
+    }
   };
 
   return (
@@ -109,13 +125,44 @@ const Contact = () => {
         </AnimatePresence>
 
         <ScrollReveal delay={0.3}>
-          <div className="flex justify-center gap-6 mt-16">
-            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors text-sm tracking-wider group">
-              <Instagram size={18} className="transition-transform group-hover:scale-110" /> Instagram
-            </a>
-            <a href="mailto:hello@rkphotography.com" className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors text-sm tracking-wider group">
-              <Mail size={18} className="transition-transform group-hover:scale-110" /> Email
-            </a>
+          <div className="flex flex-col items-center gap-3 mt-16 text-sm text-muted-foreground tracking-wider">
+            <div className="flex flex-wrap justify-center gap-6">
+              <a
+                href="https://www.instagram.com/rkphotography_25?igsh=ZmNxYW1ndHlrZnlj"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 hover:text-primary transition-colors group"
+              >
+                <Instagram
+                  size={18}
+                  className="transition-transform group-hover:scale-110"
+                />
+                Instagram
+              </a>
+              <a
+                href="mailto:loveubrufih@gmail.com"
+                className="flex items-center gap-2 hover:text-primary transition-colors group"
+              >
+                <Mail
+                  size={18}
+                  className="transition-transform group-hover:scale-110"
+                />
+                loveubrufih@gmail.com
+              </a>
+              <a
+                href="https://www.tiktok.com/@rk_created?_r=1&_t=ZS-94M9uZlW7eu"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 hover:text-primary transition-colors group"
+              >
+                <Music2
+                  size={18}
+                  className="transition-transform group-hover:scale-110"
+                />
+                TikTok
+              </a>
+            </div>
+            <p className="mt-2">Phone / WhatsApp: 09057454522</p>
           </div>
         </ScrollReveal>
       </div>

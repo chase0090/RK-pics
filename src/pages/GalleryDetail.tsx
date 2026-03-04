@@ -2,18 +2,41 @@ import { useParams, Link } from "react-router-dom";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import ScrollReveal from "@/components/ScrollReveal";
-import { portfolioImages } from "@/data/portfolio";
-import { useRef } from "react";
+import { usePortfolio, PortfolioImage } from "@/hooks/usePortfolio";
+import { useRef, useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
 
 const GalleryDetail = () => {
   const { id } = useParams();
-  const image = portfolioImages.find((img) => img.id === id);
+  const [image, setImage] = useState<PortfolioImage | null>(null);
+  const [loading, setLoading] = useState(true);
+  const { images } = usePortfolio(); // Get all images for "Related" section
+
+  useEffect(() => {
+    const fetchImage = async () => {
+      if (!id) return;
+      const { data } = await supabase
+        .from("portfolio_images")
+        .select("*")
+        .eq("id", id)
+        .single();
+
+      if (data) setImage(data);
+      setLoading(false);
+    };
+    fetchImage();
+  }, [id]);
+
   const heroRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"],
   });
   const heroY = useTransform(scrollYProgress, [0, 1], ["0%", "20%"]);
+
+  if (loading) {
+    return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
+  }
 
   if (!image) {
     return (
@@ -28,7 +51,7 @@ const GalleryDetail = () => {
     );
   }
 
-  const related = portfolioImages.filter(
+  const related = images.filter(
     (img) => img.category === image.category && img.id !== image.id
   );
 
@@ -36,7 +59,7 @@ const GalleryDetail = () => {
     <main className="pt-24 pb-20">
       <div ref={heroRef} className="relative w-full h-[60vh] md:h-[80vh] overflow-hidden">
         <motion.img
-          src={image.src}
+          src={image.image_url}
           alt={image.title}
           className="w-full h-full object-cover"
           style={{ y: heroY }}
@@ -71,7 +94,7 @@ const GalleryDetail = () => {
         </ScrollReveal>
 
         <ScrollReveal blur>
-          <img src={image.src} alt={image.title} className="w-full mb-16" loading="lazy" />
+          <img src={image.image_url} alt={image.title} className="w-full mb-16" loading="lazy" />
         </ScrollReveal>
 
         {related.length > 0 && (
@@ -86,7 +109,7 @@ const GalleryDetail = () => {
                 <ScrollReveal key={rel.id} delay={i * 0.1} blur>
                   <Link to={`/gallery/${rel.id}`} className="group relative block overflow-hidden aspect-video">
                     <img
-                      src={rel.src}
+                      src={rel.image_url}
                       alt={rel.title}
                       className="w-full h-full object-cover transition-all duration-700 group-hover:scale-110 group-hover:brightness-110"
                       loading="lazy"

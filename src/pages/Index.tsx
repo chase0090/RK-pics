@@ -3,17 +3,32 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import ScrollReveal from "@/components/ScrollReveal";
 import heroImage from "@/assets/hero-image.jpg";
-import { portfolioImages } from "@/data/portfolio";
-import { useRef } from "react";
+import { useRef, useMemo } from "react";
+import { usePortfolio } from "@/hooks/usePortfolio";
 
 const Index = () => {
   const heroRef = useRef<HTMLElement>(null);
+  const { images: portfolioImages, loading } = usePortfolio();
+
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"],
   });
   const heroY = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
   const heroScale = useTransform(scrollYProgress, [0, 1], [1, 1.1]);
+
+  const categoryStacks = useMemo(() => {
+    const map = new Map<string, typeof portfolioImages[number]>();
+    for (const img of portfolioImages) {
+      if (!map.has(img.category)) {
+        map.set(img.category, img);
+      }
+    }
+    return Array.from(map.entries()).map(([category, preview]) => ({
+      category,
+      preview,
+    }));
+  }, [portfolioImages]);
 
   return (
     <main>
@@ -86,31 +101,47 @@ const Index = () => {
             </p>
           </ScrollReveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {portfolioImages.slice(0, 6).map((img, i) => (
-              <ScrollReveal key={img.id} delay={i * 0.1} blur>
-                <Link to={`/gallery/${img.id}`} className="group relative block overflow-hidden aspect-square">
-                  <motion.img
-                    src={img.src}
-                    alt={img.title}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                    loading="lazy"
-                    whileHover={{ filter: "brightness(1.1)" }}
-                  />
-                  <div className="absolute inset-0 bg-background/0 group-hover:bg-background/40 transition-all duration-500 flex items-end p-6">
-                    <div className="translate-y-4 group-hover:translate-y-0 transition-all duration-500">
-                      <span className="text-foreground text-sm tracking-widest uppercase opacity-0 group-hover:opacity-100 transition-opacity duration-500 block">
-                        {img.title}
-                      </span>
-                      <span className="text-muted-foreground text-xs tracking-wider opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-75 block mt-1">
-                        {img.category}
-                      </span>
+        {loading ? (
+          <p className="text-center text-muted-foreground text-sm">
+            Loading selected works...
+          </p>
+        ) : categoryStacks.length === 0 ? (
+          <p className="text-center text-muted-foreground text-sm">
+            No images added yet. Upload images in the admin to see them here.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {categoryStacks.map(({ category, preview }, i) => (
+              <ScrollReveal key={category} delay={i * 0.1} blur>
+                <Link
+                  to={`/portfolio?category=${encodeURIComponent(category)}`}
+                  className="group relative block overflow-hidden rounded-2xl bg-muted/40"
+                >
+                  <div className="relative aspect-[4/5]">
+                    <motion.img
+                      src={preview.image_url}
+                      alt={category}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                      loading="lazy"
+                      whileHover={{ filter: "brightness(1.1)" }}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-background/10 to-transparent opacity-80 group-hover:opacity-100 transition-opacity duration-500" />
+                    <div className="absolute inset-0 flex items-end p-6">
+                      <div className="translate-y-4 group-hover:translate-y-0 transition-all duration-500">
+                        <span className="text-xs text-muted-foreground tracking-[0.3em] uppercase">
+                          Collection
+                        </span>
+                        <h3 className="mt-2 font-heading text-xl text-foreground tracking-[0.25em] uppercase">
+                          {category}
+                        </h3>
+                      </div>
                     </div>
                   </div>
                 </Link>
               </ScrollReveal>
             ))}
           </div>
+        )}
         </div>
       </section>
 

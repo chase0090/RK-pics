@@ -1,18 +1,38 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import ScrollReveal from "@/components/ScrollReveal";
 import Lightbox from "@/components/Lightbox";
-import { portfolioImages, categories, type Category } from "@/data/portfolio";
+import { categories, type Category } from "@/data/portfolio";
+import { usePortfolio } from "@/hooks/usePortfolio";
 
 const Portfolio = () => {
-  const [activeCategory, setActiveCategory] = useState<Category>("All");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialCategory = (searchParams.get("category") as Category | null) || "All";
+  const [activeCategory, setActiveCategory] = useState<Category>(initialCategory);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
+  const { images: portfolioImages, loading } = usePortfolio();
 
   const filtered = activeCategory === "All"
     ? portfolioImages
     : portfolioImages.filter((img) => img.category === activeCategory);
+
+  useEffect(() => {
+    const urlCategory = searchParams.get("category") as Category | null;
+    if (urlCategory && urlCategory !== activeCategory && categories.includes(urlCategory)) {
+      setActiveCategory(urlCategory);
+    }
+  }, [searchParams, activeCategory]);
+
+  const handleCategoryClick = (cat: Category) => {
+    setActiveCategory(cat);
+    if (cat === "All") {
+      setSearchParams({});
+    } else {
+      setSearchParams({ category: cat });
+    }
+  };
 
   const openLightbox = (index: number) => {
     setLightboxIndex(index);
@@ -36,14 +56,13 @@ const Portfolio = () => {
           {categories.map((cat) => (
             <motion.button
               key={cat}
-              onClick={() => setActiveCategory(cat)}
+              onClick={() => handleCategoryClick(cat)}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              className={`text-sm tracking-widest uppercase transition-all duration-300 pb-1 border-b ${
-                activeCategory === cat
-                  ? "text-primary border-primary"
-                  : "text-muted-foreground border-transparent hover:text-foreground"
-              }`}
+              className={`text-sm tracking-widest uppercase transition-all duration-300 pb-1 border-b ${activeCategory === cat
+                ? "text-primary border-primary"
+                : "text-muted-foreground border-transparent hover:text-foreground"
+                }`}
             >
               {cat}
             </motion.button>
@@ -69,7 +88,7 @@ const Portfolio = () => {
                   transition={{ duration: 0.3 }}
                 >
                   <img
-                    src={img.src}
+                    src={img.image_url}
                     alt={img.title}
                     className="w-full h-full object-cover transition-all duration-700 group-hover:scale-110 group-hover:brightness-110"
                     loading="lazy"
@@ -90,7 +109,7 @@ const Portfolio = () => {
       </div>
 
       <Lightbox
-        images={filtered.map((img) => ({ src: img.src, title: img.title }))}
+        images={filtered.map((img) => ({ src: img.image_url, title: img.title }))}
         currentIndex={lightboxIndex}
         isOpen={lightboxOpen}
         onClose={() => setLightboxOpen(false)}

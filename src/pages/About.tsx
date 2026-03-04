@@ -1,6 +1,6 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import ScrollReveal from "@/components/ScrollReveal";
-import aboutPhoto from "@/assets/about-photo.jpg";
+import aboutPhoto from "../about-photo.jpg";
 import { Camera, Aperture, Sun } from "lucide-react";
 import { useRef } from "react";
 
@@ -45,9 +45,9 @@ const About = () => {
             </ScrollReveal>
 
             {[
-              "I'm RK — a Lagos-based visual storyteller driven by light, shadow, and the richness of African culture. With over a decade behind the lens, I've dedicated my craft to capturing the beauty, energy, and soul of our people and places.",
-              "My approach is rooted in patience and observation. I believe the most powerful images emerge when the photographer becomes invisible — when the subject forgets the camera exists and their true essence shines through.",
-              "From intimate portraits celebrating melanin beauty to the electric chaos of Lagos markets, every frame is an exercise in emotion. I work with natural light whenever possible, embracing the golden warmth of the African sun.",
+              "I'm RK  a visual storyteller driven by light, shadow, and the richness of culture. With over a decade behind the lens, I dedicate my craft to capturing the beauty, energy, and soul of people and places.",
+              "My approach is rooted in patience and observation. I believe the most powerful images emerge when the photographer becomes invisible  when the subject forgets the camera exists and their true essence shines through.",
+              "From intimate portraits celebrating diverse beauty to the vibrant energy of streets and everyday life, every frame is an exercise in emotion. I work with natural light whenever possible, embracing the warmth and texture it brings to every scene.",
             ].map((text, i) => (
               <ScrollReveal key={i} delay={0.1 * (i + 1)} direction="right" blur>
                 <p className="text-muted-foreground leading-relaxed mb-4">
